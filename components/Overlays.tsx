@@ -250,31 +250,40 @@ export function SettingsOverlay({ initial, onSave, onCancel }: {
   initial: Settings; onSave: (s: Settings) => void; onCancel: () => void
 }) {
   const [s, setS] = useState(initial)
+  const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
   return (
     <Overlay onBackdrop={onCancel}>
       <Eyebrow>설정</Eyebrow>
       <H2>AI 연결</H2>
-      <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-        본인의 Anthropic API 키로 플레이합니다. 키는 이 브라우저에만 저장되고, 매 요청마다 이 앱의 서버를 거쳐 Anthropic으로만 전달됩니다 (서버에 저장하지 않음).
-        키는 <span className="text-zinc-200">console.anthropic.com</span> → API Keys 에서 만들 수 있습니다.
-      </p>
-      <label className="mt-5 block text-xs text-zinc-500">Anthropic API 키</label>
-      <input
-        type="password" autoComplete="off" value={s.apiKey} placeholder="sk-ant-..."
-        onChange={e => setS({ ...s, apiKey: e.target.value.trim() })}
-        className="mt-1 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-sm focus:border-cyan-700 focus:outline-none"
-      />
-      <label className="mt-4 block text-xs text-zinc-500">모델 (비우면 서버 기본값)</label>
-      <input
-        list="model-suggestions" value={s.model} placeholder="claude-sonnet-5-5"
-        onChange={e => setS({ ...s, model: e.target.value.trim() })}
-        className="mt-1 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-sm focus:border-cyan-700 focus:outline-none"
-      />
-      <datalist id="model-suggestions">{MODEL_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
-      <label className="mt-4 flex items-center gap-2 text-sm text-zinc-300">
-        <input type="checkbox" checked={s.remember} onChange={e => setS({ ...s, remember: e.target.checked })} />
-        이 브라우저에 키 기억하기 (끄면 탭을 닫을 때 지워짐)
-      </label>
+      {isDemo ? (
+        <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+          시연용 버전입니다. API 키 없이 바로 플레이할 수 있습니다.
+        </p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+            본인의 Anthropic API 키로 플레이합니다. 키는 이 브라우저에만 저장되고, 매 요청마다 이 앱의 서버를 거쳐 Anthropic으로만 전달됩니다 (서버에 저장하지 않음).
+            키는 <span className="text-zinc-200">console.anthropic.com</span> → API Keys 에서 만들 수 있습니다.
+          </p>
+          <label className="mt-5 block text-xs text-zinc-500">Anthropic API 키</label>
+          <input
+            type="password" autoComplete="off" value={s.apiKey} placeholder="sk-ant-..."
+            onChange={e => setS({ ...s, apiKey: e.target.value.trim() })}
+            className="mt-1 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-sm focus:border-cyan-700 focus:outline-none"
+          />
+          <label className="mt-4 block text-xs text-zinc-500">모델 (비우면 서버 기본값)</label>
+          <input
+            list="model-suggestions" value={s.model} placeholder="claude-sonnet-5-5"
+            onChange={e => setS({ ...s, model: e.target.value.trim() })}
+            className="mt-1 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-sm focus:border-cyan-700 focus:outline-none"
+          />
+          <datalist id="model-suggestions">{MODEL_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
+          <label className="mt-4 flex items-center gap-2 text-sm text-zinc-300">
+            <input type="checkbox" checked={s.remember} onChange={e => setS({ ...s, remember: e.target.checked })} />
+            이 브라우저에 키 기억하기 (끄면 탭을 닫을 때 지워짐)
+          </label>
+        </>
+      )}
       <label className="mt-2 flex items-center gap-2 text-sm text-zinc-300">
         <input type="checkbox" checked={s.debug} onChange={e => setS({ ...s, debug: e.target.checked })} />
         디버그 패널 보기 (상태 · 보낸 프롬프트 · AI 원문)

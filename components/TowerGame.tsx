@@ -466,8 +466,9 @@ export default function TowerGame() {
     if (g.phase === 'title') beginOpening(g)
   }, [game, archive, commit, beginOpening])
 
+  const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
   const requestStart = (fresh: boolean) => {
-    if (!settings.apiKey) { setStartAfterSettings(true); setPanel('settings'); return }
+    if (!isDemo && !settings.apiKey) { setStartAfterSettings(true); setPanel('settings'); return }
     if (fresh) clearGame()
     startGame(fresh)
   }
