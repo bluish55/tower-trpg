@@ -33,15 +33,33 @@ export function RewardOverlay({ game, disabled, onPick }: { game: Game; disabled
   const canExtra = game.run.pages >= need
   const [extra, setExtra] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
+  const [minimized, setMinimized] = useState(false)
   const toggle = (id: string) => {
     if (!extra) { onPick([id]); return }
     const next = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(-2)
     setPicked(next)
   }
+  if (minimized) {
+    return (
+      <div className="fixed bottom-4 right-4 z-50">
+        <button
+          onClick={() => setMinimized(false)}
+          className="rounded-lg border border-cyan-700 bg-zinc-950 px-4 py-2.5 text-sm text-cyan-200 shadow-lg hover:border-cyan-500"
+        >
+          보상 선택 ↑
+        </button>
+      </div>
+    )
+  }
   return (
     <Overlay>
-      <Eyebrow>시험 통과</Eyebrow>
-      <H2>탑이 보상을 내민다</H2>
+      <div className="flex items-start justify-between">
+        <div>
+          <Eyebrow>시험 통과</Eyebrow>
+          <H2>탑이 보상을 내민다</H2>
+        </div>
+        <button onClick={() => setMinimized(true)} title="최소화" className="mt-1 rounded px-2 py-1 text-zinc-500 hover:text-zinc-200">↓</button>
+      </div>
       <p className="mt-2 text-sm text-zinc-400">
         {extra ? '두 장을 고른다.' : '하나만 고를 수 있다.'} 피의 대가는 지금 바로 HP를 가져가고, HP는 돌아오지 않는다.
       </p>

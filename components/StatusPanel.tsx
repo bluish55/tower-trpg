@@ -23,7 +23,11 @@ export default function StatusPanel({ game }: { game: Game }) {
     <aside className="flex flex-col gap-2 text-sm">
       <Card label="지금 있는 곳">
         <p className="text-zinc-200">
-          {r.floor && r.room ? `${r.floor}층 ${D.floors[String(r.floor)].name} · ${D.rooms[r.room].name}` : '바깥 — 다이브실'}
+          {game.phase === 'floor_clear'
+            ? `${r.floor}층 · 계단`
+            : r.floor && r.room
+              ? `${r.floor}층 ${D.floors[String(r.floor)].name} · ${D.rooms[r.room].name}`
+              : '바깥 — 다이브실'}
         </p>
       </Card>
 

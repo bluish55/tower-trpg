@@ -16,7 +16,7 @@ import { D, Engine, emptyArchive, newGame, newRun, newTurn } from '@/lib/game/en
 import { applyFirstEntry, applyOpening, classifierPrompt, dynamicPages, historyText, turnMessage } from '@/lib/game/prompt'
 import { liveProse, parseResponse } from '@/lib/game/parse'
 import { ACTION_TAGS, INTENTS } from '@/lib/game/types'
-import type { Archive, Choice, Game, Intent, PlayerAction, Turn } from '@/lib/game/types'
+import type { Archive, Choice, Game, Intent, PlayerAction, RunState, Turn } from '@/lib/game/types'
 import {
   clearGame, loadArchive, loadGame, loadSettings, saveArchive, saveGame, saveSettings, type Settings,
 } from '@/lib/game/storage'
@@ -201,14 +201,14 @@ export default function TowerGame() {
 
     // 이미지 큐: 장소(이벤트 기반) + 캐릭터(키워드 첫 등장 기반)
     type ImgEntry = { src: string; imageKind: 'character' | 'location'; keyword?: string }
-    const CHAR_IMAGES: { src: string; keyword: string }[] = [
+    const CHAR_IMAGES: { src: string; keyword: string; condition?: (r: RunState) => boolean }[] = [
       { src: '/images/jinu.png', keyword: '진우' },
-      { src: '/images/garret.png', keyword: '가렛' },
-      { src: '/images/lira.png', keyword: '리라' },
-      { src: '/images/pio.png', keyword: '피오' },
-      { src: '/images/knight.png', keyword: '기사' },
-      { src: '/images/witch.png', keyword: '하은' },
-      { src: '/images/mom.png', keyword: '엄마' },
+      { src: '/images/garret.png', keyword: '가렛', condition: r => r.floor === 1 },
+      { src: '/images/lira.png', keyword: '리라', condition: r => r.floor === 2 },
+      { src: '/images/pio.png', keyword: '피오', condition: r => r.floor === 3 },
+      { src: '/images/knight.png', keyword: '기사', condition: r => r.knight.state !== 'unseen' },
+      { src: '/images/witch.png', keyword: '하은', condition: r => r.floor === 5 },
+      { src: '/images/mom.png', keyword: '엄마', condition: r => r.floor === 5 },
     ]
     const imgQueue: ImgEntry[] = []
     if (settingsRef.current.showImages) {
@@ -220,7 +220,7 @@ export default function TowerGame() {
         imgQueue.push({ src: `/images/floor${g.run.floor}.png`, imageKind: 'location' })
       // 아직 보여주지 않은 캐릭터만 키워드 대기
       for (const c of CHAR_IMAGES)
-        if (!g.run.shownCharImages.includes(c.src))
+        if (!g.run.shownCharImages.includes(c.src) && (!c.condition || c.condition(g.run)))
           imgQueue.push({ src: c.src, imageKind: 'character', keyword: c.keyword })
     }
     const done = new Set<number>()
@@ -629,7 +629,7 @@ export default function TowerGame() {
         </div>
       </div>
 
-      {game.phase === 'reward' && <RewardOverlay game={game} disabled={busy} onPick={pickReward} />}
+      {game.phase === 'reward' && !busy && <RewardOverlay game={game} disabled={busy} onPick={pickReward} />}
       {game.phase === 'run_over' && !phaseOverlayHidden && !busy && (
         <RunOverOverlay game={game} disabled={busy} onChoice={c => playerAct(c.label, c)} onClose={() => setPhaseOverlayHidden(true)} />
       )}
