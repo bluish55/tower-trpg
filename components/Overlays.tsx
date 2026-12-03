@@ -279,10 +279,6 @@ export function SettingsOverlay({ initial, onSave, onCancel }: {
         이 브라우저에 키 기억하기 (끄면 탭을 닫을 때 지워짐)
       </label>
       <label className="mt-2 flex items-center gap-2 text-sm text-zinc-300">
-        <input type="checkbox" checked={s.debug} onChange={e => setS({ ...s, debug: e.target.checked })} />
-        디버그 패널 보기 (상태 · 보낸 프롬프트 · AI 원문)
-      </label>
-      <label className="mt-2 flex items-center gap-2 text-sm text-zinc-300">
         <input type="checkbox" checked={s.showImages ?? true} onChange={e => setS({ ...s, showImages: e.target.checked })} />
         인물 · 장소 이미지 표시
       </label>

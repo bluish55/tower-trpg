@@ -23,7 +23,6 @@ import {
 import ChatWindow from './ChatWindow'
 import InputBox from './InputBox'
 import StatusPanel from './StatusPanel'
-import DebugPanel, { type DebugInfo } from './DebugPanel'
 import { ArchiveOverlay, EndingOverlay, HelpOverlay, RewardOverlay, RunOverOverlay, SettingsOverlay } from './Overlays'
 
 // AI에게 보내는 대화 기록 (메시지 수). 앞부분이 매 턴 바뀌면 캐시가 깨지므로 넘을 때 한 번에 자른다
@@ -75,7 +74,6 @@ export default function TowerGame() {
   const [phaseOverlayHidden, setPhaseOverlayHidden] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ msg: string; base: Game; fn: (g: Game) => Promise<void> } | null>(null)
-  const [debug, setDebug] = useState<DebugInfo | null>(null)
   const [hit, setHit] = useState<'' | 'small' | 'big'>('')
   const [mobileStatus, setMobileStatus] = useState(false)
   const busyRef = useRef(false)
@@ -265,7 +263,6 @@ export default function TowerGame() {
     })
 
     const p = parseResponse(String(j.output ?? ''))
-    setDebug({ pages: j.pages ?? [], user: msg, raw: j.output ?? '', usage: j.usage })
     const notices = eng.applyAITags(p)
 
     g.history.push(
@@ -369,7 +366,6 @@ export default function TowerGame() {
                 g.feed.splice(idx, 1, ...items)
               }
             }
-            setDebug(null)
             commit(g)
             return
           }
@@ -622,7 +618,6 @@ export default function TowerGame() {
             <button onClick={() => setPhaseOverlayHidden(false)} className="self-start rounded border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300">결말 화면 열기</button>
           )}
 
-          {settings.debug && <DebugPanel game={game} info={debug} />}
         </section>
 
         <div className="hidden lg:block">
